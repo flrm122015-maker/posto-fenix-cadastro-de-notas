@@ -4,6 +4,35 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { db } from './db'
 import { FileText, Download, Receipt } from 'lucide-react'
+
+interface EmpresaRelatorio {
+  id: string
+  nome: string
+  cnpj: string
+}
+
+interface ClienteRelatorio {
+  id: string
+  nome: string
+}
+
+interface ProdutoRelatorio {
+  id: string
+  nome: string
+  unidade: string
+}
+
+interface AbastecimentoRelatorio {
+  id: number
+  empresa: string
+  cliente: string
+  data: string
+  nota: string
+  placa: string
+  produto: string
+  quantidade: number
+  valor: number
+}
 async function carregarImagemRelatorio(nome: string): Promise<string> {
   const api = (window as Window & {
     postoFenix?: { lerImagem: (nome: string) => Promise<string> }
@@ -33,10 +62,10 @@ async function carregarImagemRelatorio(nome: string): Promise<string> {
 }
 
 export default function Relatorios() {
-  const empresas = (useLiveQuery(() => db.empresas.toArray(), []) ?? []) as any[]
-  const clientes = (useLiveQuery(() => db.clientes.toArray(), []) ?? []) as any[]
-  const produtos = (useLiveQuery(() => db.produtos.toArray(), []) ?? []) as any[]
-  const registros = (useLiveQuery(() => db.abastecimentos.toArray(), []) ?? []) as any[]
+  const empresas = (useLiveQuery(() => db.empresas.toArray(), []) ?? []) as unknown as EmpresaRelatorio[]
+  const clientes = (useLiveQuery(() => db.clientes.toArray(), []) ?? []) as unknown as ClienteRelatorio[]
+  const produtos = (useLiveQuery(() => db.produtos.toArray(), []) ?? []) as unknown as ProdutoRelatorio[]
+  const registros = (useLiveQuery(() => db.abastecimentos.toArray(), []) ?? []) as unknown as AbastecimentoRelatorio[]
 
   const [empresa, setEmpresa] = useState('')
   const [cliente, setCliente] = useState('')
@@ -198,7 +227,10 @@ export default function Relatorios() {
     })
 
     // Total geral compacto, depois da tabela
-    let y = (pdf as any).lastAutoTable.finalY + 7
+    const tabelaFinal = pdf as jsPDF & {
+      lastAutoTable: { finalY: number }
+    }
+    let y = tabelaFinal.lastAutoTable.finalY + 7
 
     if (y + 15 > 270) {
       pdf.addPage()

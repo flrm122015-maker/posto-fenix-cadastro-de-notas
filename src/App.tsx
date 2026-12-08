@@ -209,32 +209,40 @@ function Cadastros({ tipo }: { tipo: string }) {
             <strong>Nenhum cadastro encontrado</strong>
             <span>Adicione o primeiro registro acima.</span>
           </div>
-        ) : lista.map((item: any) => (
-          <div className="master-row" key={item.id}>
-            <div>
-              <strong>{item.nome}</strong>
-              <span>{empresa ? item.cnpj : produto ? item.unidade : `${(item.produtosPrecos ?? []).length} produto(s) com preço associado`}</span>
+        ) : lista.map(item => {
+          const detalhe = 'cnpj' in item
+            ? item.cnpj
+            : 'unidade' in item
+              ? item.unidade
+              : `${item.produtosPrecos?.length ?? 0} produto(s) com preço associado`
+
+          return (
+            <div className="master-row" key={item.id}>
+              <div>
+                <strong>{item.nome}</strong>
+                <span>{detalhe}</span>
+              </div>
+              {!('cnpj' in item) && !('unidade' in item) && (
+                <button
+                  type="button"
+                  className="master-status"
+                  onClick={() => {
+                    setClienteGerenciado(clienteGerenciado === item.id ? '' : item.id)
+                    setMensagem('')
+                  }}
+                >
+                  {clienteGerenciado === item.id ? 'Fechar preços' : 'Gerenciar preços'}
+                </button>
+              )}
+              {'ativo' in item && (
+                <button type="button" className="master-status" onClick={() => alternarProduto(item.id)}>
+                  {item.ativo ? 'Ativo' : 'Inativo'}
+                </button>
+              )}
+              <button type="button" className="fuel-delete" onClick={() => excluir(item.id)} title="Excluir"><X size={16}/></button>
             </div>
-            {!empresa && !produto && (
-              <button
-                type="button"
-                className="master-status"
-                onClick={() => {
-                  setClienteGerenciado(clienteGerenciado === item.id ? '' : item.id)
-                  setMensagem('')
-                }}
-              >
-                {clienteGerenciado === item.id ? 'Fechar preços' : 'Gerenciar preços'}
-              </button>
-            )}
-            {produto && (
-              <button type="button" className="master-status" onClick={() => alternarProduto(item.id)}>
-                {item.ativo ? 'Ativo' : 'Inativo'}
-              </button>
-            )}
-            <button type="button" className="fuel-delete" onClick={() => excluir(item.id)} title="Excluir"><X size={16}/></button>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {!empresa && !produto && clienteSelecionado && (
@@ -531,55 +539,63 @@ function BancoDados() {
     await db.abastecimentos.put(registroEdicao as RegistroLocal)
     setRegistroEdicao(null)
   }
+  async function criarEbaixarBackup(prefixo: string) {
+    const dados = await db.transaction(
+      'r',
+      db.empresas,
+      db.clientes,
+      db.produtos,
+      db.abastecimentos,
+      async () => ({
+        empresas: await db.empresas.toArray(),
+        clientes: await db.clientes.toArray(),
+        produtos: await db.produtos.toArray(),
+        abastecimentos: await db.abastecimentos.toArray()
+      })
+    )
+
+    const backup = {
+      format: 'posto-fenix-backup',
+      version: 1,
+      createdAt: new Date().toISOString(),
+      data: dados
+    }
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: 'application/json;charset=utf-8' }
+    )
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    const dataHora = new Date().toISOString().replace(/[:.]/g, '-')
+
+    link.href = url
+    link.download = `${prefixo}-${dataHora}.json`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+
+    // Mantém a URL ativa tempo suficiente para o navegador iniciar o download.
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000)
+
+    return backup
+  }
+
   function exportarBackup() {
-    const executar = async () => {
+    void (async () => {
       try {
-        const [listaEmpresas, listaClientes, listaProdutos, listaAbastecimentos] =
-          await Promise.all([
-            db.empresas.toArray(),
-            db.clientes.toArray(),
-            db.produtos.toArray(),
-            db.abastecimentos.toArray()
-          ])
-
-        const backup = {
-          format: 'posto-fenix-backup',
-          version: 1,
-          createdAt: new Date().toISOString(),
-          data: {
-            empresas: listaEmpresas,
-            clientes: listaClientes,
-            produtos: listaProdutos,
-            abastecimentos: listaAbastecimentos
-          }
-        }
-
-        const blob = new Blob(
-          [JSON.stringify(backup, null, 2)],
-          { type: 'application/json;charset=utf-8' }
-        )
-
-        const url = URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.href = url
-        link.download = `backup-posto-fenix-${new Date().toISOString().slice(0, 10)}.json`
-        document.body.appendChild(link)
-        link.click()
-        link.remove()
-        URL.revokeObjectURL(url)
-
-        alert('Backup exportado com sucesso!')
+        await criarEbaixarBackup('backup-posto-fenix')
+        alert('Download do backup iniciado com sucesso.')
       } catch (erro) {
         console.error(erro)
         alert('Não foi possível exportar o backup.')
       }
-    }
-
-    void executar()
+    })()
   }
 
   async function restaurarBackup(event: ChangeEvent<HTMLInputElement>) {
-    const arquivo = event.currentTarget.files?.[0]
+    const input = event.currentTarget
+    const arquivo = input.files?.[0]
     if (!arquivo) return
 
     try {
@@ -588,62 +604,144 @@ function BancoDados() {
       }
 
       const texto = await arquivo.text()
-      const backup: unknown = JSON.parse(texto)
+      const backupDesconhecido: unknown = JSON.parse(texto)
+
+      const ehObjeto = (valor: unknown): valor is Record<string, unknown> =>
+        typeof valor === 'object' && valor !== null && !Array.isArray(valor)
 
       if (
-        !backup ||
-        typeof backup !== 'object' ||
-        !('format' in backup) ||
-        !('version' in backup) ||
-        !('data' in backup) ||
-        backup.format !== 'posto-fenix-backup' ||
-        backup.version !== 1
+        !ehObjeto(backupDesconhecido) ||
+        backupDesconhecido.format !== 'posto-fenix-backup' ||
+        backupDesconhecido.version !== 1 ||
+        typeof backupDesconhecido.createdAt !== 'string' ||
+        Number.isNaN(Date.parse(backupDesconhecido.createdAt)) ||
+        !ehObjeto(backupDesconhecido.data)
       ) {
         throw new Error('Arquivo inválido ou versão de backup incompatível.')
       }
 
-      const dados = backup.data as {
-        empresas: RegistroLocal[]
-        clientes: RegistroLocal[]
-        produtos: RegistroLocal[]
-        abastecimentos: RegistroLocal[]
-      }
+      const dadosBrutos = backupDesconhecido.data
 
-      if (!dados || typeof dados !== 'object') {
-        throw new Error('Estrutura de dados inválida.')
-      }
-
-      const tabelas = ['empresas', 'clientes', 'produtos', 'abastecimentos'] as const
-
-      for (const tabela of tabelas) {
-        const lista = dados[tabela]
-
-        if (
-          !Array.isArray(lista) ||
-          !lista.every(item =>
-            item !== null &&
-            typeof item === 'object' &&
-            'id' in item &&
-            (typeof item.id === 'string' || typeof item.id === 'number')
-          )
-        ) {
-          throw new Error(`Dados inválidos na tabela ${tabela}.`)
+      function validarLista(
+        valor: unknown,
+        nomeTabela: string,
+        validarCampos: (item: Record<string, unknown>) => boolean,
+        tipoId: 'string' | 'number'
+      ): RegistroLocal[] {
+        if (!Array.isArray(valor)) {
+          throw new Error(`A tabela ${nomeTabela} não contém uma lista válida.`)
         }
+
+        const ids = new Set<string | number>()
+
+        for (const item of valor) {
+          if (
+            !ehObjeto(item) ||
+            typeof item.id !== tipoId ||
+            (tipoId === 'number' && !Number.isFinite(item.id as number)) ||
+            (tipoId === 'string' && !(item.id as string).trim()) ||
+            !validarCampos(item)
+          ) {
+            throw new Error(`Foram encontrados registros inválidos na tabela ${nomeTabela}.`)
+          }
+
+          if (ids.has(item.id as string | number)) {
+            throw new Error(`Existem IDs duplicados na tabela ${nomeTabela}.`)
+          }
+
+          ids.add(item.id as string | number)
+        }
+
+        return valor as RegistroLocal[]
       }
 
+      const empresas = validarLista(
+        dadosBrutos.empresas,
+        'empresas',
+        item => typeof item.nome === 'string' && typeof item.cnpj === 'string',
+        'string'
+      )
+
+      const clientes = validarLista(
+        dadosBrutos.clientes,
+        'clientes',
+        item =>
+          typeof item.nome === 'string' &&
+          (
+            item.produtosPrecos === undefined ||
+            (
+              Array.isArray(item.produtosPrecos) &&
+              item.produtosPrecos.every(preco =>
+                ehObjeto(preco) &&
+                typeof preco.produtoId === 'string' &&
+                typeof preco.preco === 'number' &&
+                Number.isFinite(preco.preco) &&
+                preco.preco > 0
+              )
+            )
+          ),
+        'string'
+      )
+
+      const produtos = validarLista(
+        dadosBrutos.produtos,
+        'produtos',
+        item =>
+          typeof item.nome === 'string' &&
+          typeof item.unidade === 'string' &&
+          typeof item.ativo === 'boolean',
+        'string'
+      )
+
+      const abastecimentos = validarLista(
+        dadosBrutos.abastecimentos,
+        'abastecimentos',
+        item =>
+          typeof item.empresa === 'string' &&
+          typeof item.cliente === 'string' &&
+          typeof item.data === 'string' &&
+          typeof item.nota === 'string' &&
+          typeof item.placa === 'string' &&
+          typeof item.produto === 'string' &&
+          typeof item.quantidade === 'number' &&
+          Number.isFinite(item.quantidade) &&
+          item.quantidade > 0 &&
+          typeof item.valor === 'number' &&
+          Number.isFinite(item.valor) &&
+          item.valor > 0 &&
+          (item.pago === undefined || typeof item.pago === 'boolean') &&
+          (item.dataPagamento === undefined || typeof item.dataPagamento === 'string'),
+        'number'
+      )
+
+      const dataBackup = new Date(backupDesconhecido.createdAt).toLocaleString('pt-BR')
       const resumo =
-        `Empresas: ${dados.empresas.length}\n` +
-        `Clientes: ${dados.clientes.length}\n` +
-        `Produtos: ${dados.produtos.length}\n` +
-        `Abastecimentos: ${dados.abastecimentos.length}`
+        `Data do backup: ${dataBackup}\n\n` +
+        `Empresas: ${empresas.length}\n` +
+        `Clientes: ${clientes.length}\n` +
+        `Produtos: ${produtos.length}\n` +
+        `Abastecimentos: ${abastecimentos.length}`
 
       const confirmado = confirm(
-        'ATENÇÃO: a restauração substituirá todos os dados atuais.\n\n' +
-        'Dados encontrados no backup:\n' + resumo +
-        '\n\nDeseja continuar?'
+        'ATENÇÃO: a restauração substituirá TODOS os dados atuais.\n\n' +
+        'Conteúdo do arquivo selecionado:\n' + resumo +
+        '\n\nAntes da substituição, o sistema iniciará o download de um backup de segurança dos dados atuais.\n\n' +
+        'Deseja continuar?'
       )
 
       if (!confirmado) return
+
+      // Gera uma cópia dos dados atuais antes de qualquer alteração.
+      await criarEbaixarBackup('backup-seguranca-antes-da-restauracao')
+
+      const backupDeSegurancaConfirmado = confirm(
+        'O download do backup de segurança foi iniciado.\n\n' +
+        'Verifique se o arquivo "backup-seguranca-antes-da-restauracao" apareceu na pasta Downloads.\n\n' +
+        'Somente depois de confirmar que o arquivo foi baixado, clique em OK para substituir os dados atuais.\n\n' +
+        'Clique em Cancelar para interromper a restauração.'
+      )
+
+      if (!backupDeSegurancaConfirmado) return
 
       await db.transaction(
         'rw',
@@ -657,22 +755,17 @@ function BancoDados() {
           await db.produtos.clear()
           await db.abastecimentos.clear()
 
-          if (dados.empresas.length) {
-            await db.empresas.bulkPut(dados.empresas as RegistroLocal[])
-          }
-          if (dados.clientes.length) {
-            await db.clientes.bulkPut(dados.clientes as RegistroLocal[])
-          }
-          if (dados.produtos.length) {
-            await db.produtos.bulkPut(dados.produtos as RegistroLocal[])
-          }
-          if (dados.abastecimentos.length) {
-            await db.abastecimentos.bulkPut(dados.abastecimentos as RegistroLocal[])
-          }
+          if (empresas.length) await db.empresas.bulkPut(empresas)
+          if (clientes.length) await db.clientes.bulkPut(clientes)
+          if (produtos.length) await db.produtos.bulkPut(produtos)
+          if (abastecimentos.length) await db.abastecimentos.bulkPut(abastecimentos)
         }
       )
 
-      alert('Backup restaurado com sucesso. Os dados foram atualizados.')
+      alert(
+        'Backup restaurado com sucesso.\n\n' +
+        'Os dados anteriores foram substituídos. Verifique a pasta de downloads para localizar o backup de segurança.'
+      )
     } catch (erro) {
       console.error(erro)
       alert(
@@ -681,7 +774,7 @@ function BancoDados() {
           : 'Não foi possível restaurar o backup.'
       )
     } finally {
-      event.currentTarget.value = ''
+      input.value = ''
     }
   }
 
