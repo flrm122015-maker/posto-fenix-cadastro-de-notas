@@ -1456,3 +1456,41 @@ body {
   }
 }
 /* ===== FIM DO AJUSTE COMPACTO ABASTECIMENTOS COM CLIENTE ===== */
+
+/* ===== CORRECAO ALINHAMENTO FORM CLIENTES ===== */
+.clients-page .master-form {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: end !important;
+  gap: 14px !important;
+}
+
+.clients-page .master-form label {
+  min-width: 0 !important;
+  width: 100% !important;
+  white-space: nowrap !important;
+  flex: initial !important;
+}
+
+.clients-page .master-form label input {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.clients-page .master-form .primary-button {
+  min-height: 44px !important;
+  margin-top: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 600px) {
+  .clients-page .master-form {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .clients-page .master-form .primary-button {
+    justify-self: end;
+  }
+}
+/* ===== FIM CORRECAO ALINHAMENTO FORM CLIENTES ===== */
