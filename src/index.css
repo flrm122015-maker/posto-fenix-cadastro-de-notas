@@ -1577,3 +1577,13 @@ body {
 }
 
 /* ===== FIM CORRECAO DEFINITIVA FORMULARIOS CADASTROS ===== */
+
+/* Impede a quebra dos textos dos rotulos de cadastro */
+.master-form label > .master-label-text {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+/* Fim do ajuste dos rotulos */

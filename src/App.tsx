@@ -176,20 +176,20 @@ function Cadastros({ tipo }: { tipo: string }) {
 
       <form className="master-form" onSubmit={adicionar}>
         <label>
-          Nome {empresa ? 'da empresa' : produto ? 'do produto' : 'do cliente'} *
+          <span className="master-label-text">Nome {empresa ? 'da empresa' : produto ? 'do produto' : 'do cliente'} *</span>
           <input required value={nome} onChange={e => setNome(e.target.value)} placeholder={empresa ? 'Nome empresarial' : produto ? 'Ex.: Gasolina Comum' : 'Nome completo do cliente'}/>
         </label>
 
         {empresa && (
           <label>
-            CNPJ *
+            <span className="master-label-text">CNPJ *</span>
             <input required type="text" inputMode="numeric" maxLength={18} value={cnpj} onChange={e => setCnpj(formatarCNPJ(e.target.value))} placeholder="00.000.000/0000-00"/>
           </label>
         )}
 
         {produto && (
           <label>
-            Unidade de medida *
+            <span className="master-label-text">Unidade de medida *</span>
             <select value={unidade} onChange={e => setUnidade(e.target.value)}>
               <option>Litros</option>
               <option>Unidades</option>
