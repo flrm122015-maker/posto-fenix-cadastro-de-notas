@@ -1587,3 +1587,28 @@ body {
   flex: 0 0 auto;
 }
 /* Fim do ajuste dos rotulos */
+
+/* ===== ROLAGEM EXCLUSIVA DA LISTA DE PRODUTOS ===== */
+.products-page .master-list {
+  max-height: clamp(180px, calc(100dvh - 520px), 520px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-right: 8px;
+}
+
+.products-page .master-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.products-page .master-list::-webkit-scrollbar-thumb {
+  background: #c5cbd5;
+  border-radius: 8px;
+}
+
+.products-page .master-list::-webkit-scrollbar-track {
+  background: #f1f3f6;
+  border-radius: 8px;
+}
+/* ===== FIM DA ROLAGEM DOS PRODUTOS ===== */
