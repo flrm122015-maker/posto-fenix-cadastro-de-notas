@@ -1,0 +1,62 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Arquivos locais e de compilacao
+/node_modules/
+/dist/
+/release/
+/.vite/
+
+# Backups locais
+/backup*/
+
+# Arquivos de ambiente e credenciais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*
+*secret*
+
+# Bancos e arquivos locais
+*.sqlite
+*.sqlite3
+*.db
+*.local
+
+# Logs
+*.log
+
+# Backups e copias antigas em qualquer pasta
+*.backup*
+*.bak
+*backup*
+*cop ia*
+
+# Copias e scripts locais de manutencao
+/src/App-copia.tsx
+/atualizar-precos-clientes-posto-fenix.ps1
+/remover-listagem-abastecimentos*.ps1
