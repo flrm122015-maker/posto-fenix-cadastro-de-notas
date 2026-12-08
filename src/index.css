@@ -1494,3 +1494,86 @@ body {
   }
 }
 /* ===== FIM CORRECAO ALINHAMENTO FORM CLIENTES ===== */
+
+/* ===== CORRECAO DEFINITIVA FORMULARIOS CADASTROS ===== */
+
+/* Evita que o cartão e os formulários ultrapassem a área disponível */
+.page-container:has(> .fuel-form-panel) {
+  width: 100%;
+  min-width: 0;
+}
+
+.fuel-form-panel {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Formulários com dois campos: Empresas e Produtos */
+.fuel-form-panel .master-form:has(label:nth-of-type(2)) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto !important;
+  align-items: end !important;
+  width: 100%;
+  min-width: 0;
+  gap: 14px !important;
+}
+
+.fuel-form-panel .master-form:has(label:nth-of-type(2)) label {
+  min-width: 0 !important;
+  width: 100% !important;
+  flex: initial !important;
+  white-space: nowrap !important;
+}
+
+/* Formulário com um campo: Clientes */
+.fuel-form-panel .master-form:not(:has(label:nth-of-type(2))) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: end !important;
+  width: 100%;
+  min-width: 0;
+  gap: 14px !important;
+}
+
+.fuel-form-panel .master-form:not(:has(label:nth-of-type(2))) label {
+  min-width: 0 !important;
+  width: 100% !important;
+  flex: initial !important;
+  white-space: nowrap !important;
+}
+
+/* Campos e botões */
+.fuel-form-panel .master-form label input,
+.fuel-form-panel .master-form label select {
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.fuel-form-panel .master-form .primary-button {
+  min-height: 44px !important;
+  height: 44px;
+  margin-top: 0 !important;
+  align-self: end;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+/* Telas menores: reorganiza sem criar rolagem horizontal */
+@media (max-width: 760px) {
+  .fuel-form-panel .master-form:has(label:nth-of-type(2)),
+  .fuel-form-panel .master-form:not(:has(label:nth-of-type(2))) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .fuel-form-panel .master-form label {
+    white-space: normal !important;
+  }
+
+  .fuel-form-panel .master-form .primary-button {
+    justify-self: end;
+  }
+}
+
+/* ===== FIM CORRECAO DEFINITIVA FORMULARIOS CADASTROS ===== */
