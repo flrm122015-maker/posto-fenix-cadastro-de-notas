@@ -246,12 +246,27 @@ function Cadastros({ tipo }: { tipo: string }) {
       </div>
 
       {!empresa && !produto && clienteSelecionado && (
-        <section className="client-prices-panel">
+        <div className="client-prices-backdrop" onClick={() => setClienteGerenciado('')}>
+          <section
+            className="client-prices-panel client-prices-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="client-prices-title"
+            onClick={evento => evento.stopPropagation()}
+          >
           <div className="panel-heading">
             <div>
-              <h3>Preços de {clienteSelecionado.nome}</h3>
+              <h3 id="client-prices-title">Preços de {clienteSelecionado.nome}</h3>
               <p>Associe os produtos cadastrados e defina o preço por litro.</p>
             </div>
+            <button
+              type="button"
+              className="client-prices-close"
+              onClick={() => setClienteGerenciado('')}
+              aria-label="Fechar gerenciamento de preços"
+            >
+              <X size={18}/>
+            </button>
           </div>
 
           <form className="client-price-form" onSubmit={adicionarPreco}>
@@ -293,7 +308,8 @@ function Cadastros({ tipo }: { tipo: string }) {
               )
             })}
           </div>
-        </section>
+          </section>
+        </div>
       )}
     </section>
   )
