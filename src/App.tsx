@@ -165,7 +165,7 @@ function Cadastros({ tipo }: { tipo: string }) {
   }
 
   return (
-    <section className="panel fuel-form-panel">
+    <section className={`panel fuel-form-panel ${tipo === "Clientes" ? "clients-page" : ""}`}>
       <div className="panel-heading">
         <div>
           <h2>{empresa ? <Building2 size={19}/> : produto ? <Fuel size={19}/> : <Users size={19}/>} {tipo}</h2>
