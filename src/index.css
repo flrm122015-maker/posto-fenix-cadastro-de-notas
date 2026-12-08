@@ -1372,3 +1372,87 @@ body {
   }
 }
 /* ===== FIM DO MODAL DE PRECOS ===== */
+/* ===== AJUSTE COMPACTO ABASTECIMENTOS COM CLIENTE ===== */
+@media (min-width: 1100px) and (max-height: 1050px) {
+
+  .page-container:has(.fuel-module) {
+    padding-top: 22px !important;
+    padding-bottom: 8px !important;
+  }
+
+  .page-container:has(.fuel-module) > .welcome-row {
+    margin-bottom: 15px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) {
+    padding: 17px 21px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .panel-heading {
+    margin-bottom: 10px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .fuel-form-grid {
+    margin-top: 12px !important;
+    column-gap: 18px !important;
+    row-gap: 11px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .fuel-form-grid label {
+    gap: 5px !important;
+    font-size: 11px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .fuel-form-grid input,
+  .fuel-form-panel:has(.customer-price-info) .fuel-form-grid select {
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .customer-price-info {
+    margin-top: 10px !important;
+    padding: 9px 12px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .customer-price-info > div:first-child {
+    gap: 3px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .customer-price-chips {
+    gap: 7px !important;
+    margin-top: 7px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .customer-price-chip {
+    gap: 3px !important;
+    padding: 6px 9px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .unit-price-preview {
+    gap: 3px !important;
+    margin-top: 10px !important;
+    padding: 9px 13px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .unit-price-preview strong {
+    font-size: 18px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .fuel-form-footer {
+    margin-top: 11px !important;
+    gap: 10px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .fuel-clear-button,
+  .fuel-form-panel:has(.customer-price-info) .fuel-form-footer .primary-button {
+    min-height: 38px !important;
+    height: 38px !important;
+  }
+
+  .fuel-form-panel:has(.customer-price-info) .fuel-form-footer .primary-button {
+    margin-top: 0 !important;
+  }
+}
+/* ===== FIM DO AJUSTE COMPACTO ABASTECIMENTOS COM CLIENTE ===== */
